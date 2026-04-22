@@ -1,0 +1,57 @@
+{
+  "name": "python-ci-pipeline",
+  "engineVersion": "v0.20.6",
+  "sdkVersion": "v0.20.6",
+  "plugins": [
+    {
+      "name": "python",
+      "source": "dagger.io/dagger/dagger-python",
+      "version": "v0.20.6"
+    }
+  ],
+  "services": [
+    {
+      "name": "python-runner",
+      "source": "dagger.io/dagger/dagger-python",
+      "entrypoint": "/usr/bin/python",
+      "args": [
+        "ci.py"
+      ],
+      "workdir": "/src",
+      "mounts": [
+        {
+          "source": ".",
+          "target": "/src"
+        }
+      ]
+    }
+  ],
+  "inputs": {
+    "python-version": {
+      "description": "Python version to use",
+      "type": "string",
+      "default": "3.12",
+      "enum": ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
+    },
+    "pytest-args": {
+      "description": "Additional arguments for pytest",
+      "type": "string",
+      "default": "-v"
+    },
+    "skip-tests": {
+      "description": "Skip running tests",
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "outputs": {
+    "test-results": {
+      "description": "Test execution results",
+      "path": "test-results.xml"
+    },
+    "coverage-report": {
+      "description": "Code coverage report",
+      "path": "coverage.xml"
+    }
+  }
+}

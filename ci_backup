@@ -1,0 +1,31 @@
+import dagger
+import sys
+
+
+async def main():
+    async with dagger.Connection(dagger.Config(log_output=sys.stdout)) as client:
+        # 使用本地已有的 nginx:alpine 镜像作为基础
+        base = (
+            client.container()
+            .from_("docker.m.daocloud.io/library/nginx:alpine")
+            .with_exec(["apk", "add", "--no-cache", "python3", "py3-pip"])
+            .with_workdir("/app")
+        )
+
+        # 复制项目文件到容器
+        src = client.host().directory(".")
+        python = base.with_directory("/app", src).with_exec(["pip3", "install", "-r", "requirements.txt"])
+
+        # 运行测试
+        pytest = python.with_exec(["python3", "-m", "pytest", "-v"])
+
+        print("\n=== Running Tests ===")
+        await pytest.stdout()
+
+        print("\n=== Build Complete ===")
+
+
+if __name__ == "__main__":
+    import asyncio
+
+    asyncio.run(main())
